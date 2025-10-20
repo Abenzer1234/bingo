@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>player Card</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <h1>player Bingo</h1>
+
+    <div id="status">
+      <p>Server: <span id="server-status">Connecting...</span></p>
+      <p>Players: <span id="player-count">0</span></p>
+      <p>Prize: 💰 <span id="prize">0</span></p>
+      <p>Winner: 🏆 <span id="winner">--</span></p>
+    </div>
+
+    <h2>Current Number: <span id="current-number">--</span></h2>
+
+    <div id="bingo-card" class="card"></div>
+
+    <div class="buttons">
+      <button id="claim-btn">🎯 Claim Bingo</button>
+      <button id="new-btn">🔁 New Card</button>
+    </div>
+
+    <h3>Called Numbers:</h3>
+    <div id="called-numbers" class="called"></div>
+  </div>
+
+  <script src="https://cdn.socket.io/4.7.4/socket.io.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

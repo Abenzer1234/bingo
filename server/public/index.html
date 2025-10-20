@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Bingo Server</title>
+  <style>
+    body { background: #111; color: gold; text-align: center; font-family: sans-serif; margin-top: 50px; }
+    .box { background: #222; display: inline-block; padding: 30px; border-radius: 10px; }
+    button { background: gold; border: none; padding: 10px 20px; margin: 10px; border-radius: 5px; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>Server</h1>
+  <div class="box">
+    <p>Current Number: <span id="currentNumber">--</span></p>
+    <p>Players Connected: <span id="playersConnected">0</span></p>
+    <p>Prize: 💰 <span id="prize">1000</span></p>
+    <p>Winner: <span id="winner">--</span></p>
+
+    <button onclick="start()">Start</button>
+    <button onclick="pause()">Pause</button>
+    <button onclick="reset()">Reset</button>
+
+    <div>
+      <input type="number" id="newPrize" placeholder="Set new prize" />
+      <button onclick="updatePrize()">Set Prize</button>
+    </div>
+  </div>
+
+  <script src="https://cdn.socket.io/4.6.1/socket.io.min.js"></script>
+  <script>
+    const socket = io("http://localhost:4000");
+
+    socket.on("numberCalled", (data) => {
+      document.getElementById("currentNumber").innerText = data.currentNumber;
+      document.getElementById("playersConnected").innerText = data.playersConnected;
+    });
+
+    socket.on("bingoWinner", (data) => {
+      document.getElementById("winner").innerText = data.winner;
+    });
+
+    socket.on("prizeUpdated", (newPrize) => {
+      document.getElementById("prize").innerText = newPrize;
+    });
+
+    function start() { fetch("/start"); }
+    function pause() { fetch("/pause"); }
+    function reset() { fetch("/reset"); }
+    function updatePrize() {
+      const amount = document.getElementById("newPrize").value;
+      fetch(`/setPrize/${amount}`);
+    }
+  </script>
+</body>
+</html>

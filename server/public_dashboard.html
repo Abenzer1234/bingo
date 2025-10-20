@@ -1,0 +1,104 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Bingo Server Dashboard</title>
+  <script src="/socket.io/socket.io.js"></script>
+  <style>
+    body { font-family: Arial, Helvetica, sans-serif; text-align:center; background: linear-gradient(120deg,#ffef9f,#ffb347); color:#222; padding: 30px;}
+    .big { font-size: 88px; font-weight:700; color:#e11d48; text-shadow: 0 4px 10px rgba(0,0,0,0.2); display:inline-block; padding:20px; border-radius: 18px; background:white;}
+    .controls button { margin:8px; padding:12px 20px; font-size:16px; border-radius:10px; cursor:pointer; }
+    .called { margin-top:12px; font-size:14px; max-width:900px; margin-left:auto; margin-right:auto; color:#333; background:white; padding:12px; border-radius:8px;}
+    .players { margin-top:8px; font-size:16px; }
+    .winner { margin-top:12px; font-size:20px; color: #059669; font-weight:700;}
+  </style>
+</head>
+<body>
+  <h1>🎱 Bingo Server Dashboard</h1>
+  <div class="players">Players connected: <span id="players">0</span></div>
+  <div class="winner" id="winner">Winner: --</div>
+  <div style="margin-top:18px;">Prize: 💰 <span id="prize">0</span></div>
+  <div style="margin-top:18px;">Status: <span id="status">Idle</span></div>
+
+  <div style="margin-top:20px;">
+    <div class="big" id="current">--</div>
+  </div>
+
+  <div class="controls" style="margin-top:25px;">
+    <button id="start">Start</button>
+    <button id="pause">Pause</button>
+    <button id="resume">Resume</button>
+    <button id="next">Next Number</button>
+    <button id="reset">Reset</button>
+  </div>
+
+  <div class="called" id="called">Called: --</div>
+
+  <script>
+    const socket = io();
+
+    const currentEl = document.getElementById('current');
+    const playersEl = document.getElementById('players');
+    const calledEl = document.getElementById('called');
+    const prizeEl = document.getElementById('prize');
+    const winnerEl = document.getElementById('winner');
+    const statusEl = document.getElementById('status');
+
+    function speakNatural(letter, num) {
+      try {
+        const u = new SpeechSynthesisUtterance();
+        u.lang = 'en-US';
+        u.rate = 0.95;
+        u.pitch = 1.03;
+        u.text = 'Bingo number... ' + letter + '... ' + num + '!';
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(u);
+      } catch(e) { console.warn('speech failed', e); }
+    }
+
+    socket.on('connect', () => { statusEl.textContent = 'Connected'; });
+    socket.on('updateDashboard', (data) => {
+      playersEl.textContent = data.playersCount;
+      prizeEl.textContent = data.prize;
+      if (data.currentNumber) {
+        const num = data.currentNumber;
+        // derive letter
+        let letter = 'O';
+        if (num <= 15) letter='B';
+        else if (num<=30) letter='I';
+        else if (num<=45) letter='N';
+        else if (num<=60) letter='G';
+        currentEl.textContent = letter + ' ' + num;
+      } else {
+        currentEl.textContent = '--';
+      }
+      calledEl.textContent = 'Called: ' + (data.calledNumbers.length ? data.calledNumbers.join(', ') : '--');
+      winnerEl.textContent = 'Winner: ' + (data.winner ? data.winner.id : '--');
+      statusEl.textContent = data.paused ? 'Paused' : (data.winner ? 'Finished' : 'Running');
+    });
+
+    socket.on('numberCalled', (payload) => {
+      // speak
+      const num = payload.number;
+      const letter = payload.letter;
+      speakNatural(letter, num);
+    });
+
+    socket.on('announceWinner', (payload) => {
+      winnerEl.textContent = 'Winner: ' + (payload.id || payload);
+      speakNatural('Bingo! Winner', payload.id || '');
+      alert('🎉 Winner: ' + (payload.id || payload));
+    });
+
+    socket.on('bingoInvalid', (data) => {
+      alert('❌ Invalid Bingo claim.');
+    });
+
+    document.getElementById('start').onclick = () => socket.emit('startGame');
+    document.getElementById('pause').onclick = () => socket.emit('pauseGame');
+    document.getElementById('resume').onclick = () => socket.emit('resumeGame');
+    document.getElementById('reset').onclick = () => socket.emit('resetGame');
+    document.getElementById('next').onclick = () => socket.emit('nextNumber');
+  </script>
+</body>
+</html>

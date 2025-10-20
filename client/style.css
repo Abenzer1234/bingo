@@ -1,0 +1,59 @@
+body {
+  font-family: Arial, sans-serif;
+  background: #0b0b0b;
+  color: #fff;
+  text-align: center;
+}
+
+.container {
+  max-width: 600px;
+  margin: 2rem auto;
+  background: #1a1a1a;
+  border-radius: 15px;
+  padding: 2rem;
+  box-shadow: 0 0 20px rgba(0, 255, 0, 0.3);
+}
+
+h1 {
+  color: #00ff9f;
+}
+
+.card {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+  margin: 1rem 0;
+}
+
+.cell {
+  border: 1px solid #00ff9f;
+  padding: 10px;
+  font-size: 18px;
+  border-radius: 8px;
+  cursor: pointer;
+  background: #111;
+}
+
+.cell.marked {
+  background: #00ff9f;
+  color: #000;
+}
+
+.buttons button {
+  background: #00ff9f;
+  color: #000;
+  border: none;
+  padding: 10px 15px;
+  border-radius: 10px;
+  cursor: pointer;
+  margin: 5px;
+  font-weight: bold;
+}
+
+.called {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 5px;
+  font-size: 14px;
+  color: #00ff9f;
+}

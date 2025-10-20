@@ -1,0 +1,27 @@
+# Node
+node_modules/
+**/node_modules/
+
+# Logs
+logs
+*.log
+npm-debug.log*
+
+# Build
+dist/
+build/
+.vite/
+
+# env
+.env
+.env.local
+.env.*.local
+
+# OS
+.DS_Store
+Thumbs.db
+
+# lockfiles maybe not needed but safe
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
